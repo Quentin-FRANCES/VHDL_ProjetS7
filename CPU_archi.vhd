@@ -314,7 +314,8 @@ begin
 		variable Adr_in : std_logic_vector(15 downto 0):= "0000000000000000"; 
 		variable Data_Ram: std_logic_vector(7 downto 0):= X"FF"; 
 		variable IO: std_logic := '0'; 
-		
+		variable clkCounter : unsigned := 0;
+
 	begin
  
 -- on realise un FETCH
@@ -328,13 +329,18 @@ begin
 		Fetch(clk, READY , IO, CP, AD, RI, A, WR, ALE, RD, IO_M);
 
 -- Doit être complete par operations Decode et Execute
--- 		CPU_state <= Decode;
+ 		CPU_state <= Decode;
+		clkCounter := 0;
+		while clkCounter < 2 : loop
+			if clk'EVENT and clk = '1' then
+				clkCounter ++;	
+			end if;
+		end loop; -- wait for 2 clk cycle  
 		
---		...
---		CPU_state <= Execute;
---		...
-
-
+		CPU_state <= Execute;
+		clkCounter := 0;
+		
+		
 	end process;
 end read_write_arch;
 
