@@ -310,15 +310,48 @@ package instructions_pack is
                       signal A : out octet;
                       signal WR, ALE, RD, IO_M : out std_logic);
 
-	procedure Exec_MOV_B_C(signal clk: in STD_LOGIC;
+	procedure Exec_MOV_B_C(signal clk: in std_logic;
 						signal B, C : inout octet;
 						signal A : out octet;
 						signal WR, ALE, RD, IO_M : out std_logic);
 
-	procedure Exec_MOV_C_B(signal clk: in STD_LOGIC;
+	procedure Exec_MOV_C_B(signal clk: in std_logic;
 						signal B, C : inout octet;
 						signal A : out octet;
 						signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOVM_B_M(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal B : in octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOVM_C_M(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal C : in octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOVM_M_B(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal B : out octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOVM_M_C(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal C : out octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic);
+
 
 end instructions_pack;
 
@@ -365,8 +398,8 @@ package body instructions_pack is
 		wait on clk until clk='1';
 		C <= B;
 		wait on clk until clk='1';
-		-- Sortie en haute impédance --> non utilisation du bus
-		A <= (others => 'Z');
+		-- High Z out --> unused data bus
+		A <= imp_octet;
 		WR <= 'Z';
 		ALE <= 'Z';
 		RD <= 'Z';
@@ -383,13 +416,86 @@ package body instructions_pack is
 		wait on clk until clk='1';
 		B <= C;
 		wait on clk until clk='1';
-		-- Sortie en haute impédance --> non utilisation du bus
-		A <= (others => 'Z');
+		-- High Z out --> unused data bus
+		A <= imp_octet;
 		WR <= 'Z';
 		ALE <= 'Z';
 		RD <= 'Z';
 		IO_M <= 'Z';
 	end Exec_MOV_C_B;
+
+	procedure Exec_MOVM_B_M(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal B : in octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic) is
+	
+	variable addr_dest : long_octet;
+	variable val : octet;
+	begin
+		val := B;
+		-- reading the address
+		readAddress(clk, READY, IM, CP, AD, addr_dest, A, WR, ALE, RD, IO_M);
+		-- Writing data to memory
+		CycleWrite(clk, READY, IM, addr_dest, val, AD, A, WR, ALE, RD, IO_M);
+
+	end Exec_MOVM_B_M;
+
+
+	procedure Exec_MOVM_C_M(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal C : in octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic) is
+	
+	variable addr_dest : long_octet;
+	variable val : octet;
+	begin
+		val := C;
+		-- reading the address
+		readAddress(clk, READY, IM, CP, AD, addr_dest, A, WR, ALE, RD, IO_M);
+		-- Writing data to memory
+		CycleWrite(clk, READY, IM, addr_dest, val, AD, A, WR, ALE, RD, IO_M);
+
+	end Exec_MOVM_C_M;
+
+
+	procedure Exec_MOVM_M_B(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal B : out octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic) is
+	variable addr_src : long_octet;
+	variable val : octet;
+	begin
+		readAddress(clk, READY, IM, CP, AD, addr_src, A, WR, ALE, RD, IO_M);
+		CycleRead(clk, READY, IM, addr_src, AD, val, A, WR, ALE, RD, IO_M);
+		B <= val;
+	end Exec_MOVM_M_B;
+
+
+	procedure Exec_MOVM_M_C(signal clk, READY : in std_logic;
+							variable IM : in std_logic;
+							signal CP : inout long_octet;
+							signal AD : inout std_logic_vector(7 downto 0);
+							signal C : out octet;
+							signal A : out octet;
+							signal WR, ALE, RD, IO_M : out std_logic) is
+	variable addr_src : long_octet;
+	variable val : octet;
+	begin
+		readAddress(clk, READY, IM, CP, AD, addr_src, A, WR, ALE, RD, IO_M);
+		CycleRead(clk, READY, IM, addr_src, AD, val, A, WR, ALE, RD, IO_M);
+		C <= val;
+	end Exec_MOVM_M_C;
+								
+
 
 end instructions_pack;
 
