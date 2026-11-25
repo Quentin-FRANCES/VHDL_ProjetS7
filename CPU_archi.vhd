@@ -514,6 +514,7 @@ use work.delay_cpu_pack.all;
 use ieee.numeric_std.all;
 use work.mypack.all;
 use work.cpu_archi_pack.all;
+use work.instructions_pack.all;
 
 entity CPU_archi is
 	port (clk, READY : IN std_logic; AD : INOUT std_logic_vector (7 downto 0); A: out std_logic_vector (7 downto 0); WR,ALE, RD, IO_M : OUT std_logic);
@@ -556,6 +557,15 @@ begin
 
 		CPU_state <= Execute;		
 		
+		case RI is
+			when MOV_B_C => Exec_MOV_B_C(clk, B, C, A, WR, ALE, RD, IO_M);
+			when MOV_C_B => Exec_MOV_C_B(clk, B, C, A, WR, ALE, RD, IO_M);
+			when MOVM_B_M => Exec_MOVM_B_M(clk, READY, IO, CP, AD, B, A, WR, ALE, RD, IO_M);
+			when MOVM_C_M => Exec_MOVM_C_M(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);		
+			when MOVM_M_B => Exec_MOVM_M_B(clk, READY, IO, CP, AD, B, A, WR, ALE, RD, IO_M);
+			when MOVM_M_C => Exec_MOVM_M_C(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);
+			when others => NULL;
+		end case;
 		
 	end process;
 end read_write_arch;
