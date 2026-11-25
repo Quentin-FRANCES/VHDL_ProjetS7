@@ -173,6 +173,8 @@ package CPUpack is
 			SIGNAL ADR_CP : INOUT long_octet; SIGNAL AD : INOUT std_logic_vector (7 downto 0);
 			SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
 
+	PROCEDURE Decode(SIGNAL clk: IN std_logic);
+
 	
 end CPUpack;
 
@@ -280,6 +282,12 @@ package body CPUpack is
 		ADR_CP <= Std_logic_vector(Unsigned(ADR_CP) + 1);
 	end Fetch;
 
+-- Procedure de Decode
+	PROCEDURE Decode(SIGNAL clk : IN std_logic) is 
+	begin 
+		wait on clk until clk='1';
+		wait on clk until clk='1';
+	end Decode;
 	
 end CPUpack;
 
@@ -544,12 +552,11 @@ begin
 -- Doit être complete par operations Decode et Execute
  		CPU_state <= Decode;
 
-		wait on clk until clk='1';
-		wait on clk until clk='1';		
+		Decode(clk);
 
-		CPU_state <= Execute;
+		CPU_state <= Execute;		
 		
-
+		
 	end process;
 end read_write_arch;
 
