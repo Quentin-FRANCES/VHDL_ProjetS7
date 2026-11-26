@@ -1,2 +1,4 @@
 work/
 modelsim.ini
+*.vstf
+*.wlf

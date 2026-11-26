@@ -360,6 +360,23 @@ package instructions_pack is
 							signal A : out octet;
 							signal WR, ALE, RD, IO_M : out std_logic);
 
+	procedure Exec_AND(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_OR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_XOR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
 
 end instructions_pack;
 
@@ -502,6 +519,58 @@ package body instructions_pack is
 		CycleRead(clk, READY, IM, addr_src, AD, val, A, WR, ALE, RD, IO_M);
 		C <= val;
 	end Exec_MOVM_M_C;
+
+
+	procedure Exec_AND(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic) is
+	begin
+		wait on clk until clk='1';
+		C <= Accu and Temp;
+		wait on clk until clk='1';
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_AND;
+
+
+	procedure Exec_OR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic) is
+	
+	begin
+		wait on clk until clk='1';
+		C <= Accu or Temp;
+		wait on clk until clk='1';
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_OR;
+
+	procedure Exec_XOR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic) is
+	
+	begin
+		wait on clk until clk='1';
+		C <= Accu xor Temp;
+		wait on clk until clk='1';
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_XOR;
 								
 
 
@@ -564,6 +633,9 @@ begin
 			when MOVM_C_M => Exec_MOVM_C_M(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);		
 			when MOVM_M_B => Exec_MOVM_M_B(clk, READY, IO, CP, AD, B, A, WR, ALE, RD, IO_M);
 			when MOVM_M_C => Exec_MOVM_M_C(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);
+			when AND_A_I => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+			when OR_A_I => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+			when XOR_A_I => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
 			when others => NULL;
 		end case;
 		
