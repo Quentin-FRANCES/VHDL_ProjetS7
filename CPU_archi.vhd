@@ -998,7 +998,7 @@ package body CPUpack is
 			when AND_A_I    => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
 			when OR_A_I     => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
 			when XOR_A_I    => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-when others      => NULL;
+			when others     => NULL;
 		end case;
 	end Execute;
 
