@@ -306,6 +306,7 @@ package body busCyclesPack is
 	variable lsb, msb : octet;
 	begin
 		readOperand(clk, READY, IM, CP, AD, lsb, A, WR, ALE, RD, IO_M);
+		wait on clk until clk = '1';
 		readOperand(clk, READY, IM, CP, AD, msb, A, WR, ALE, RD, IO_M);
 		addr := msb & lsb;
 	end readAddress;
@@ -503,7 +504,7 @@ package body instructionsDataTransferPack is
 
 		-- Load data into register B
 		B <= data;
-		-- wait on clk until clk = '1';
+		--wait on clk until clk = '1';
 
 		-- High Z out --> unused data bus
 		A <= imp_octet;

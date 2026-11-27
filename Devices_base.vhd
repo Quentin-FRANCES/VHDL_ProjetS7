@@ -23,7 +23,7 @@ end rom;
 
 architecture arch_rom of rom is
 	
-	signal memoire : array_octet (127 downto 0):= Program_test2;
+	signal memoire : array_octet (127 downto 0):= Program_test1;
 
 begin
 
