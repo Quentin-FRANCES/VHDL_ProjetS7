@@ -292,6 +292,7 @@ package body busCyclesPack is
 		adrIn := CP;
 		CycleRead(clk, READY, IM, adrIn, AD, data, A, WR, ALE, RD, IO_M);
 		CP <= std_logic_vector(unsigned(CP) + 1);
+		wait on clk until clk = '1';
 	end readOperand;
 
 
@@ -306,7 +307,6 @@ package body busCyclesPack is
 	variable lsb, msb : octet;
 	begin
 		readOperand(clk, READY, IM, CP, AD, lsb, A, WR, ALE, RD, IO_M);
-		wait on clk until clk = '1';
 		readOperand(clk, READY, IM, CP, AD, msb, A, WR, ALE, RD, IO_M);
 		addr := msb & lsb;
 	end readAddress;

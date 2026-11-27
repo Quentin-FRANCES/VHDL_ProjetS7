@@ -1,0 +1,15 @@
+add wave -position insertpoint  \
+sim:/test_archi_base/processeur/B \
+sim:/test_archi_base/processeur/C \
+sim:/test_archi_base/processeur/Temp \
+sim:/test_archi_base/processeur/Accu \
+sim:/test_archi_base/processeur/RI \
+sim:/test_archi_base/processeur/CPU_state
+add wave -position insertpoint  \
+sim:/test_archi_base/ram1/memoire
+add wave -position insertpoint  \
+sim:/test_archi_base/ram2/memoire
+add wave -position insertpoint  \
+sim:/test_archi_base/ram3/mémoire
+add wave -position insertpoint  \
+sim:/test_archi_base/processeur/CP
