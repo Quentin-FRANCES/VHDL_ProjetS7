@@ -687,21 +687,21 @@ package instructionsALUPack is
 
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
 	
 	procedure Exec_OR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
 	
 	procedure Exec_XOR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
@@ -859,7 +859,7 @@ package body instructionsALUPack is
 
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
@@ -882,7 +882,7 @@ package body instructionsALUPack is
 
 	procedure Exec_OR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
@@ -905,7 +905,7 @@ package body instructionsALUPack is
 
 	procedure Exec_XOR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
-						signal C : out octet;
+						signal C : inout octet;
 						signal A : out octet;
 						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
@@ -1050,9 +1050,9 @@ package CPUpack is
 	procedure Decode(SIGNAL clk: IN std_logic);
 
 	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
-			SIGNAL ADR_CP : INOUT long_octet;  SIGNAL Accu, Temp, B, C : INOUT octet;
-			SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : in std_logic;
-			SIGNAL INSTR: in octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
+		SIGNAL ADR_CP : INOUT long_octet;  SIGNAL Accu, Temp, B, C : INOUT octet;
+		SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : inout std_logic;
+		SIGNAL INSTR: in octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
 
 	
 end CPUpack;
@@ -1081,8 +1081,8 @@ package body CPUpack is
 	
 	-- procedure de Execute
 	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
-		SIGNAL ADR_CP : INOUT long_octet; SIGNAL Accu, Temp, B, C : INOUT octet;
-		SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : in std_logic;
+		SIGNAL ADR_CP : INOUT long_octet;  SIGNAL Accu, Temp, B, C : INOUT octet;
+		SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : inout std_logic;
 		SIGNAL INSTR: in octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
 	begin
 		case INSTR is
@@ -1100,15 +1100,15 @@ package body CPUpack is
 			when JMP        => Exec_JMP(clk, READY, IM, ADR_CP, AD, A, WR, ALE, RD, IO_M);
 			when JZ         => Exec_JZ(clk, READY, IM, ADR_CP, Z, AD, A, WR, ALE, RD, IO_M);
 			when NOP        => Exec_NOP(clk, A, WR, ALE, RD, IO_M);
-			when INC_BC     => Exec_INC_BC(clk, B, C, A, WR, ALE, RD, IO_M);
-			when DEC_BC     => Exec_DEC_BC(clk, B, C, A, WR, ALE, RD, IO_M);
-			when ADX_A_I    => Exec_ADX_A_I(clk, Temp, Accu, C, A, WR, ALE, RD, IO_M);
-			when ADDA_I     => Exec_ADDA_I(clk, Temp, Accu, A, WR, ALE, RD, IO_M);
-			when SBX_A_I    => Exec_SBX_A_I(clk, Temp, Accu, C, A, WR, ALE, RD, IO_M);
-			when SUBA_I     => Exec_SUBA_I(clk, Temp, Accu, A, WR, ALE, RD, IO_M);
-			when AND_A_I    => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-			when OR_A_I     => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-			when XOR_A_I    => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+			when INC_BC     => Exec_INC_BC(clk, B, C, A, Z, WR, ALE, RD, IO_M);
+			when DEC_BC     => Exec_DEC_BC(clk, B, C, A, Z,  WR, ALE, RD, IO_M);
+			when ADX_A_I    => Exec_ADX_A_I(clk, Temp, Accu, C, A, Z, WR, ALE, RD, IO_M);
+			when ADDA_I     => Exec_ADDA_I(clk, Temp, Accu, A, Z, WR, ALE, RD, IO_M);
+			when SBX_A_I    => Exec_SBX_A_I(clk, Temp, Accu, C, A, Z, WR, ALE, RD, IO_M);
+			when SUBA_I     => Exec_SUBA_I(clk, Temp, Accu, A, Z, WR, ALE, RD, IO_M);
+			when AND_A_I    => Exec_AND(clk, Accu, Temp, C, A, Z, WR, ALE, RD, IO_M);
+			when OR_A_I     => Exec_OR(clk, Accu, Temp, C, A, Z, WR, ALE, RD, IO_M);
+			when XOR_A_I    => Exec_XOR(clk, Accu, Temp, C, A, Z, WR, ALE, RD, IO_M);
 			when others     => NULL;
 		end case;
 	end Execute;
