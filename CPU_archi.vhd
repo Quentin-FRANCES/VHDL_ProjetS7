@@ -503,7 +503,7 @@ package body instructionsDataTransferPack is
 
 		-- Load data into register B
 		B <= data;
-		-- wait on clk until clk = '1';
+		wait on clk until clk = '1';
 
 		-- High Z out --> unused data bus
 		A <= imp_octet;
@@ -997,7 +997,7 @@ package body CPUpack is
 			when AND_A_I    => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
 			when OR_A_I     => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
 			when XOR_A_I    => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-when others      => NULL;
+			when others     => NULL;
 		end case;
 	end Execute;
 
