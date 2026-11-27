@@ -649,50 +649,59 @@ package instructionsALUPack is
 	procedure Exec_INC_BC(signal clk: in std_logic;
 		signal B, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_DEC_BC(signal clk: in std_logic;
 		signal B, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_ADX_A_I(signal clk: in std_logic;
 		signal Temp, Accu, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_ADDA_I(signal clk: in std_logic;
 		signal Temp, Accu : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 
 	procedure Exec_SBX_A_I(signal clk: in std_logic;
 		signal Temp, Accu, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_SUBA_I(signal clk: in std_logic;
 		signal Temp, Accu : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
 	
 	procedure Exec_OR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
 	
 	procedure Exec_XOR(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic);
 end instructionsALUPack;
 
@@ -701,6 +710,7 @@ package body instructionsALUPack is
 	procedure Exec_INC_BC(signal clk: in std_logic;
 		signal B, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 		variable BC : std_logic_vector(15 DOWNTO 0);
@@ -712,6 +722,11 @@ package body instructionsALUPack is
 		C <= BC (7 DOWNTO 0);
 		B <= BC (15 DOWNTO 8);
 		wait on clk until clk='1';
+		if BC = x"0000" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -723,6 +738,7 @@ package body instructionsALUPack is
 	procedure Exec_DEC_BC(signal clk: in std_logic;
 		signal B, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 		variable BC : std_logic_vector(15 DOWNTO 0);
@@ -734,6 +750,11 @@ package body instructionsALUPack is
 		C <= BC (7 DOWNTO 0);
 		B <= BC (15 DOWNTO 8);
 		wait on clk until clk='1';
+		if BC = x"0000" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -745,12 +766,18 @@ package body instructionsALUPack is
 	procedure Exec_ADX_A_I(signal clk: in std_logic;
 		signal Temp, Accu, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 	begin
 		wait on clk until clk='1';
 		C <= std_logic_vector(unsigned(Temp) + unsigned(Accu));
 		wait on clk until clk='1';
+		if C = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -762,12 +789,18 @@ package body instructionsALUPack is
 	procedure Exec_ADDA_I(signal clk: in std_logic;
 		signal Temp, Accu : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 	begin
 		wait on clk until clk='1';
 		Accu <= std_logic_vector(unsigned(Accu) + unsigned(Temp));
 		wait on clk until clk='1';
+		if Accu = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -779,12 +812,18 @@ package body instructionsALUPack is
 	procedure Exec_SUBA_I(signal clk: in std_logic;
 		signal Temp, Accu : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 	begin
 		wait on clk until clk='1';
 		Accu <= std_logic_vector(unsigned(Accu) - unsigned(Temp));
 		wait on clk until clk='1';
+		if Accu = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -796,12 +835,18 @@ package body instructionsALUPack is
 	procedure Exec_SBX_A_I(signal clk: in std_logic;
 		signal Temp, Accu, C : inout octet;
 		signal A : out octet;
+		signal Z : out std_logic;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
 	begin
 		wait on clk until clk='1';
 		C <= std_logic_vector(unsigned(Accu) - unsigned(Temp));
 		wait on clk until clk='1';
+		if C = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		-- High Z out --> unused data bus
 		A <= imp_octet;
 		WR <= 'Z';
@@ -814,11 +859,17 @@ package body instructionsALUPack is
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
 	begin
 		wait on clk until clk='1';
 		C <= Accu and Temp;
 		wait on clk until clk='1';
+		if C = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		A <= imp_octet;
 		WR <= 'Z';
 		ALE <= 'Z';
@@ -831,12 +882,18 @@ package body instructionsALUPack is
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
 	
 	begin
 		wait on clk until clk='1';
 		C <= Accu or Temp;
 		wait on clk until clk='1';
+		if C = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		A <= imp_octet;
 		WR <= 'Z';
 		ALE <= 'Z';
@@ -848,12 +905,18 @@ package body instructionsALUPack is
 						signal Accu, Temp : in octet;
 						signal C : out octet;
 						signal A : out octet;
+						signal Z : out std_logic;
 						signal WR, ALE, RD, IO_M : out std_logic) is
 	
 	begin
 		wait on clk until clk='1';
 		C <= Accu xor Temp;
 		wait on clk until clk='1';
+		if C = x"00" then
+			Z <= '1';
+		else
+			Z <= '0';
+		end if;
 		A <= imp_octet;
 		WR <= 'Z';
 		ALE <= 'Z';
