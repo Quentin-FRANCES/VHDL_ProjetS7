@@ -155,16 +155,16 @@ Constant Program_test2 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"FE",
 Constant Program_test3 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"FE", -- Initialise B
 							2 => MOV_B_C, -- met valeur B dans C
 							3 => Init_B, 4 => X"AF", -- Initialise B
-							4 => LDAIX_BC, -- charge Accu et Temp avec B C
-							5 => SUBA_I, -- soustrait Temp a Accu
-							6 => JZ, 7 => X"00", 8 => X"40", -- saut a l'adresse 64
+							5 => LDAIX_BC, -- charge Accu et Temp avec B C
+							6 => SUBA_I, -- soustrait Temp a Accu
+							7 => JZ, 8 => X"00", 9 => X"40", -- saut a l'adresse 64
 							64 => Init_B, 65 => X"67",
-							65 => MOV_B_C, -- met valeur B dans C
-							66 => Init_B, 4 => X"66", -- Initialise B
-							67 => LDAIX_BC, -- charge Accu et Temp avec B C
-							68 => SUBA_I, -- soustrait Temp a Accu
-							69 => JZ, 7 => X"00", 8 => X"40", -- saut a l'adresse 64
-							70 => JMP, 61 => X"00", 62 => X"00", -- saut a l'adresse 0
+							66 => MOV_B_C, -- met valeur B dans C
+							67 => Init_B, 68 => X"66", -- Initialise B
+							69 => LDAIX_BC, -- charge Accu et Temp avec B C
+							70 => SUBA_I, -- soustrait Temp a Accu
+							71 => JZ, 72 => X"00", 73 => X"40", -- saut a l'adresse 64
+							74 => JMP, 75 => X"00", 76 => X"00", -- saut a l'adresse 0
 							others => NOP);
 
 end cpu_archi_pack;	
