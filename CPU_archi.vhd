@@ -450,9 +450,9 @@ package instructionsDataTransferPack is
 		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_MOV_B_C(signal clk: in std_logic;
-						signal B, C : inout octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
 
 	procedure Exec_MOV_C_B(signal clk: in std_logic;
 		signal B, C : inout octet;
@@ -503,7 +503,7 @@ package body instructionsDataTransferPack is
 
 		-- Load data into register B
 		B <= data;
-		wait on clk until clk = '1';
+		-- wait on clk until clk = '1';
 
 		-- High Z out --> unused data bus
 		A <= imp_octet;
