@@ -703,10 +703,14 @@ package body instructionsALUPack is
 		signal A : out octet;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
+		variable BC : std_logic_vector(15 DOWNTO 0);
 	begin
 		wait on clk until clk='1';
-		B <= std_logic_vector(unsigned(B) + 1);
-		C <= std_logic_vector(unsigned(C) + 1);
+		BC (7 DOWNTO 0) := C;
+		BC (15 DOWNTO 8) := B;
+		BC := std_logic_vector(unsigned (BC)+1);
+		C <= BC (7 DOWNTO 0);
+		B <= BC (15 DOWNTO 8);
 		wait on clk until clk='1';
 		-- High Z out --> unused data bus
 		A <= imp_octet;
@@ -721,10 +725,14 @@ package body instructionsALUPack is
 		signal A : out octet;
 		signal WR, ALE, RD, IO_M : out std_logic)is
 
+		variable BC : std_logic_vector(15 DOWNTO 0);
 	begin
 		wait on clk until clk='1';
-		B <= std_logic_vector(unsigned(B) - 1);
-		C <= std_logic_vector(unsigned(C) - 1);
+		BC (7 DOWNTO 0) := C;
+		BC (15 DOWNTO 8) := B;
+		BC := std_logic_vector(unsigned (BC)-1);
+		C <= BC (7 DOWNTO 0);
+		B <= BC (15 DOWNTO 8);
 		wait on clk until clk='1';
 		-- High Z out --> unused data bus
 		A <= imp_octet;
@@ -1030,7 +1038,7 @@ begin
 	process 
 	
 		variable AdrIn : std_logic_vector(15 downto 0):= "0000000000000000"; 
-		variable DataRam: std_logic_vector(7 downto 0):= X"FF"; 
+		-- variable DataRam: std_logic_vector(7 downto 0):= X"FF"; 
 		variable IO: std_logic := '0'; 
 		
 	begin
