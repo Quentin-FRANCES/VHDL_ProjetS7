@@ -154,16 +154,16 @@ Constant Program_test2 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"FE",
 	
 Constant Program_test3 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"FE", -- Initialise B
 							2 => MOV_B_C, -- met valeur B dans C
-							3 => Init_B, 4 => X"AF", -- Initialise B
+							3 => Init_B, 4 => X"FE", -- Initialise B
 							5 => LDAIX_BC, -- charge Accu et Temp avec B C
 							6 => SUBA_I, -- soustrait Temp a Accu
-							7 => JZ, 8 => X"00", 9 => X"40", -- saut a l'adresse 64
+							7 => JZ, 8 => X"40", 9 => X"00", -- saut a l'adresse 64
 							64 => Init_B, 65 => X"67",
 							66 => MOV_B_C, -- met valeur B dans C
 							67 => Init_B, 68 => X"66", -- Initialise B
 							69 => LDAIX_BC, -- charge Accu et Temp avec B C
 							70 => SUBA_I, -- soustrait Temp a Accu
-							71 => JZ, 72 => X"00", 73 => X"40", -- saut a l'adresse 64
+							71 => JZ, 72 => X"40", 73 => X"00", -- saut a l'adresse 64
 							74 => JMP, 75 => X"00", 76 => X"00", -- saut a l'adresse 0
 							others => NOP);
 
@@ -993,7 +993,7 @@ package body instructionsJumpPack is
 
 		-- Update Program Counter
 		CP <= addr;
-		--wait on clk until clk = '1';
+		wait on clk until clk = '1';
 
 		-- High Z out --> unused data bus
 		A <= imp_octet;
@@ -1020,7 +1020,7 @@ package body instructionsJumpPack is
 		if (Z = '1') then
 			-- Update Program Counter
 			CP <= addr;
-			--wait on clk until clk = '1';
+			wait on clk until clk = '1';
 		end if;
 
 		-- High Z out --> unused data bus
