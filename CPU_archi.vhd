@@ -645,6 +645,37 @@ use work.busCyclesPack.all;
 -- Package regroupant les instructions réalisant des initialisations 
 -- ou transferts internes de données
 package instructionsALUPack is
+	procedure Exec_INC_BC(signal clk: in std_logic;
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_DEC_BC(signal clk: in std_logic;
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_ADX_A_I(signal clk: in std_logic;
+		signal Temp, Accu, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_ADDA_I(signal clk: in std_logic;
+		signal Temp, Accu : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+
+	procedure Exec_SBX_A_I(signal clk: in std_logic;
+		signal Temp, Accu, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_SUBA_I(signal clk: in std_logic;
+		signal Temp, Accu : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
@@ -666,6 +697,93 @@ end instructionsALUPack;
 
 package body instructionsALUPack is
 	
+	procedure Exec_INC_BC(signal clk: in std_logic;
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		B <= std_logic_vector(unsigned(B) + 1);
+		C <= std_logic_vector(unsigned(C) + 1);
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_INC_BC;
+
+	procedure Exec_DEC_BC(signal clk: in std_logic;
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		B <= std_logic_vector(unsigned(B) - 1);
+		C <= std_logic_vector(unsigned(C) - 1);
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_DEC_BC;
+
+	procedure Exec_ADX_A_I(signal clk: in std_logic;
+		signal Temp, Accu, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		C <= std_logic_vector(unsigned(Temp) + unsigned(Accu));
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_ADX_A_I;
+	
+	procedure Exec_SUBA_I(signal clk: in std_logic;
+		signal Temp, Accu : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		Accu <= std_logic_vector(unsigned(Accu) - unsigned(Temp));
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_SUBA_I;
+	
+	procedure Exec_SBX_A_I(signal clk: in std_logic;
+		signal Temp, Accu, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		C <= std_logic_vector(unsigned(Accu) - unsigned(Temp));
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_SBX_A_I;
+
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
@@ -716,6 +834,7 @@ package body instructionsALUPack is
 		RD <= 'Z';
 		IO_M <= 'Z';
 	end Exec_XOR;
+
 end package body;
 
 library ieee;
@@ -734,6 +853,10 @@ package instructionsJumpPack is
 		signal CP : inout long_octet;
 		signal AD : inout std_logic_vector(7 downto 0);
 		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_NOP(
+		signal clk : in std_logic; signal A : out octet;
 		signal WR, ALE, RD, IO_M : out std_logic);
 end instructionsJumpPack;
 
@@ -762,6 +885,20 @@ package body instructionsJumpPack is
 		RD <= 'Z';
 		IO_M <= 'Z';
 	end Exec_JMP;
+
+	procedure Exec_NOP(
+		signal clk : in std_logic; signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic) is 
+	begin
+		wait on clk until clk = '1';
+		wait on clk until clk = '1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_NOP;
 end package body;
 
 -- Description des étapes de base du cycle Von Neumann
