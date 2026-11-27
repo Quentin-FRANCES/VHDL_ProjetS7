@@ -94,7 +94,7 @@ Constant Program_test1 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"AA",
 							3 => MOVM_B_M, 4 => adr_ram1(7 DOWNTO 0), 5 => adr_ram1(15 downto 8), -- met B dans Ram 1
 							6 => MOVM_M_C, 7 => adr_ram1(7 DOWNTO 0), 8 => adr_ram1(15 downto 8), -- met dans C valeur de ram1 --> retrouve AA.
 							9 => JMP, 10 => X"40", 11 => X"00", -- saut a l'adresse 64
-							64 => MOVM_M_B, 65 => adr_ram2(7 DOWNTO 0), 66 => adr_ram2(15 downto 8), -- met dans B valeur de ram3 adresse 0.
+							64 => MOVM_M_B, 65 => adr_ram2(7 DOWNTO 0), 66 => adr_ram2(15 downto 8), -- met dans B valeur de ram3 adresse 2.
 							67 => MOV_C_B, -- met valeur C dans B
 							68 => LDAIX_BC, -- charge Accu et Temp avec B C
 							69 => MOV_B_C, -- met valeur B dans C
@@ -894,7 +894,7 @@ package body instructionsJumpPack is
 
 		-- Update Program Counter
 		CP <= addr;
-		wait on clk until clk = '1';
+		--wait on clk until clk = '1';
 
 		-- High Z out --> unused data bus
 		A <= imp_octet;
