@@ -61,7 +61,9 @@ package cpu_archi_pack is
 -- Met valeur de mémoire dans C  -> necessite 2 octets d'adresse à suivre
 	constant MOVM_M_C : octet := X"7F";	
 -- saut inconditionnel  -> necessite 2 octets d'adresse à suivre
-	constant JMP : octet := X"C3";	
+	constant JMP : octet := X"C3";
+-- saut à 0  -> necessite 2 octets d'adresse à suivre
+	constant JZ : octet := X"C4";	
 -- Instruction pas d'operation
 	constant NOP : octet := X"FF";	
 
@@ -881,6 +883,15 @@ package instructionsJumpPack is
 		signal A : out octet;
 		signal WR, ALE, RD, IO_M : out std_logic);
 
+	procedure Exec_JZ(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal Z : in std_logic;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
 	procedure Exec_NOP(
 		signal clk : in std_logic; signal A : out octet;
 		signal WR, ALE, RD, IO_M : out std_logic);
@@ -911,6 +922,34 @@ package body instructionsJumpPack is
 		RD <= 'Z';
 		IO_M <= 'Z';
 	end Exec_JMP;
+
+	procedure Exec_JZ(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal Z : in std_logic;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+	
+		variable addr : long_octet;
+	begin
+		-- Read jump address (LSB then MSB)
+		readAddress(clk, READY, IM, CP, AD, addr, A, WR, ALE, RD, IO_M);
+
+		if (Z = '1') then
+			-- Update Program Counter
+			CP <= addr;
+			--wait on clk until clk = '1';
+		end if;
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_JZ;
 
 	procedure Exec_NOP(
 		signal clk : in std_logic; signal A : out octet;
@@ -949,7 +988,7 @@ package CPUpack is
 
 	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
 			SIGNAL ADR_CP : INOUT long_octet;  SIGNAL Accu, Temp, B, C : INOUT octet;
-			SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+			SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : in std_logic;
 			SIGNAL INSTR: in octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
 
 	
@@ -980,7 +1019,7 @@ package body CPUpack is
 	-- procedure de Execute
 	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
 		SIGNAL ADR_CP : INOUT long_octet; SIGNAL Accu, Temp, B, C : INOUT octet;
-		SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+		SIGNAL AD : INOUT std_logic_vector (7 downto 0); SIGNAL Z : in std_logic;
 		SIGNAL INSTR: in octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
 	begin
 		case INSTR is
@@ -996,6 +1035,7 @@ package body CPUpack is
 			when STAX_B     => Exec_STAX_B(clk, Accu, B, A, WR, ALE, RD, IO_M);
 			when LDAIX_BC   => Exec_LDAIX_BC(clk, B, C, Accu, Temp, A, WR, ALE, RD, IO_M);
 			when JMP        => Exec_JMP(clk, READY, IM, ADR_CP, AD, A, WR, ALE, RD, IO_M);
+			when JZ         => Exec_JZ(clk, READY, IM, ADR_CP, Z, AD, A, WR, ALE, RD, IO_M);
 			when NOP        => Exec_NOP(clk, A, WR, ALE, RD, IO_M);
 			when INC_BC     => Exec_INC_BC(clk, B, C, A, WR, ALE, RD, IO_M);
 			when DEC_BC     => Exec_DEC_BC(clk, B, C, A, WR, ALE, RD, IO_M);
@@ -1025,13 +1065,15 @@ entity CPU_archi is
 end CPU_archi;
 
 architecture read_write_arch of CPU_archi is
-		signal DataR : octet:= X"FF";
+		--signal DataR : octet:= X"FF";
 -- declaration des registres d'adresse
-		signal CP, AdrLatch : long_octet := X"0000";
+		signal CP : long_octet := X"0000";
 -- declaration des registres de données
 		signal B, C, Temp, Accu, RI  : octet := X"00";
 		TYPE CPU_state_type IS (Fetch, Decode, Execute);
 		signal CPU_state : CPU_state_type;
+-- FLAG Zero  
+		signal Z : std_logic := '0';  
 
 begin
 	
@@ -1060,7 +1102,7 @@ begin
 
 		CPU_state <= Execute;		
 		
-		Execute(clk, READY , IO, CP, Accu, Temp, B, C, AD, RI, A, WR, ALE, RD, IO_M);
+		Execute(clk, READY , IO, CP, Accu, Temp, B, C, AD, Z, RI, A, WR, ALE, RD, IO_M);
 		
 	end process;
 end read_write_arch;
