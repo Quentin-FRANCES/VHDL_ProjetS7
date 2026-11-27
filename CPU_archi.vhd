@@ -149,7 +149,8 @@ Constant Program_test2 : array_octet(127 downto 0) := (	0 => Init_B, 1 => X"FE",
 							others => NOP);
 
 end cpu_archi_pack;	
--- Description des fonctions de cycles lecture et écriture
+
+
 library ieee;
 use ieee.std_logic_1164.all;
 use work.delay_cpu_pack.all;
@@ -157,29 +158,39 @@ use ieee.numeric_std.all;
 use work.mypack.all;
 use work.cpu_archi_pack.all;
 
-package CPUpack is
+-- Description des fonctions de cycles lecture et écriture
+package busCyclesPack is
 	CONSTANT imp_octet : std_logic_vector (7 downto 0) := (others =>'Z');
      
-	PROCEDURE CycleRead(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
+	procedure CycleRead(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
 			    SIGNAL AD : INOUT std_logic_vector (7 downto 0); VARIABLE Data_Ram : OUT std_logic_vector (7 downto 0); 
 			    SIGNAL A: out std_logic_vector (7 downto 0); SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
 
     
-	PROCEDURE CycleWrite(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
+	procedure CycleWrite(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
 			    VARIABLE Data_Ram : IN std_logic_vector (7 downto 0); SIGNAL AD : INOUT std_logic_vector (7 downto 0); 
 			    SIGNAL A: out std_logic_vector (7 downto 0); SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
-
-	PROCEDURE Fetch(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
-			SIGNAL ADR_CP : INOUT long_octet; SIGNAL AD : INOUT std_logic_vector (7 downto 0);
-			SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
-
-	PROCEDURE Decode(SIGNAL clk: IN std_logic);
-
 	
-end CPUpack;
+	procedure readOperand(signal clk, READY : in std_logic;
+                      variable IM : in std_logic;
+                      signal CP : inout long_octet;
+                      signal AD : inout std_logic_vector(7 downto 0);
+                      variable data : out octet;          
+                      signal A : out octet;
+                      signal WR, ALE, RD, IO_M : out std_logic);
 
-package body CPUpack is
-	PROCEDURE CycleRead(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
+	procedure readAddress(signal clk, READY : in std_logic;
+                      variable IM : in std_logic;
+                      signal CP : inout long_octet;
+                      signal AD : inout std_logic_vector(7 downto 0);
+                      variable addr : out long_octet;    
+                      signal A : out octet;
+                      signal WR, ALE, RD, IO_M : out std_logic);
+
+end package busCyclesPack;
+
+package body busCyclesPack is
+	procedure CycleRead(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
 			    SIGNAL AD : INOUT std_logic_vector (7 downto 0); VARIABLE Data_Ram : OUT std_logic_vector (7 downto 0); 
 			    SIGNAL A: out std_logic_vector (7 downto 0); SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
 
@@ -224,7 +235,7 @@ package body CPUpack is
 	end CycleRead;
 
 
-	PROCEDURE CycleWrite(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
+	procedure CycleWrite(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; VARIABLE Adr_in : IN std_logic_vector (15 downto 0); 
 			    VARIABLE Data_Ram : IN std_logic_vector (7 downto 0); SIGNAL AD : INOUT std_logic_vector (7 downto 0); 
 			    SIGNAL A: out std_logic_vector (7 downto 0); SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
 
@@ -268,29 +279,37 @@ package body CPUpack is
 		AD <= imp_octet;
 	end CycleWrite;
 
--- Procedure de FETch
-	PROCEDURE Fetch(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
-			SIGNAL ADR_CP : INOUT long_octet; SIGNAL AD : INOUT std_logic_vector (7 downto 0);
-			SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
-
-		variable Adr_in : long_octet;
-		variable Data_ram : octet;
-	begin
-		Adr_in := ADR_CP;
-		CycleRead(clk, READY , IM, Adr_in, AD, Data_Ram, A, WR, ALE, RD, IO_M);
-		INSTR <= Data_ram;
-		ADR_CP <= Std_logic_vector(Unsigned(ADR_CP) + 1);
-	end Fetch;
-
--- Procedure de Decode
-	PROCEDURE Decode(SIGNAL clk : IN std_logic) is 
-	begin 
-		wait on clk until clk='1';
-		wait on clk until clk='1';
-	end Decode;
+	procedure readOperand(signal clk, READY : in std_logic;
+                      variable IM : in std_logic;
+                      signal CP : inout long_octet;
+                      signal AD : inout std_logic_vector(7 downto 0);
+                      variable data : out octet;
+                      signal A : out octet;
+                      signal WR, ALE, RD, IO_M : out std_logic) is
 	
-end CPUpack;
+	variable adrIn : long_octet;
+	begin
+		adrIn := CP;
+		CycleRead(clk, READY, IM, adrIn, AD, data, A, WR, ALE, RD, IO_M);
+		CP <= std_logic_vector(unsigned(CP) + 1);
+	end readOperand;
 
+
+	procedure readAddress(signal clk, READY : in std_logic;
+                      variable IM : in std_logic;
+                      signal CP : inout long_octet;
+                      signal AD : inout std_logic_vector(7 downto 0);
+                      variable addr : out long_octet;
+                      signal A : out octet;
+                      signal WR, ALE, RD, IO_M : out std_logic) is
+
+	variable lsb, msb : octet;
+	begin
+		readOperand(clk, READY, IM, CP, AD, lsb, A, WR, ALE, RD, IO_M);
+		readOperand(clk, READY, IM, CP, AD, msb, A, WR, ALE, RD, IO_M);
+		addr := msb & lsb;
+	end readAddress;
+end package body;
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -298,36 +317,10 @@ use ieee.numeric_std.all;
 use work.mypack.all;
 use work.delay_cpu_pack.all;
 use work.cpu_archi_pack.all;
-use work.CPUpack.all;
+use work.busCyclesPack.all;
 
-package instructions_pack is
-
-	procedure readOperand(signal clk, READY : in std_logic;
-                      variable IM : in std_logic;
-                      signal CP : inout long_octet;
-                      signal AD : inout std_logic_vector(7 downto 0);
-                      variable data : out octet;          
-                      signal A : out octet;
-                      signal WR, ALE, RD, IO_M : out std_logic);
-
-	procedure readAddress(signal clk, READY : in std_logic;
-                      variable IM : in std_logic;
-                      signal CP : inout long_octet;
-                      signal AD : inout std_logic_vector(7 downto 0);
-                      variable addr : out long_octet;    
-                      signal A : out octet;
-                      signal WR, ALE, RD, IO_M : out std_logic);
-
-	procedure Exec_MOV_B_C(signal clk: in std_logic;
-						signal B, C : inout octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
-
-	procedure Exec_MOV_C_B(signal clk: in std_logic;
-						signal B, C : inout octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
-
+-- Package regroupant les instructions réalisant des transferts avec la mémoire
+package instructionsMemoryPack is 
 	procedure Exec_MOVM_B_M(signal clk, READY : in std_logic;
 							variable IM : in std_logic;
 							signal CP : inout long_octet;
@@ -359,97 +352,10 @@ package instructions_pack is
 							signal C : out octet;
 							signal A : out octet;
 							signal WR, ALE, RD, IO_M : out std_logic);
+end instructionsMemoryPack;
 
-	procedure Exec_AND(signal clk: in std_logic;
-						signal Accu, Temp : in octet;
-						signal C : out octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
-	
-	procedure Exec_OR(signal clk: in std_logic;
-						signal Accu, Temp : in octet;
-						signal C : out octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
-	
-	procedure Exec_XOR(signal clk: in std_logic;
-						signal Accu, Temp : in octet;
-						signal C : out octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic);
-
-end instructions_pack;
-
-package body instructions_pack is
-
-	procedure readOperand(signal clk, READY : in std_logic;
-                      variable IM : in std_logic;
-                      signal CP : inout long_octet;
-                      signal AD : inout std_logic_vector(7 downto 0);
-                      variable data : out octet;
-                      signal A : out octet;
-                      signal WR, ALE, RD, IO_M : out std_logic) is
-	
-	variable adr_in : long_octet;
-	begin
-		adr_in := CP;
-		CycleRead(clk, READY, IM, adr_in, AD, data, A, WR, ALE, RD, IO_M);
-		CP <= std_logic_vector(unsigned(CP) + 1);
-	end readOperand;
-
-
-	procedure readAddress(signal clk, READY : in std_logic;
-                      variable IM : in std_logic;
-                      signal CP : inout long_octet;
-                      signal AD : inout std_logic_vector(7 downto 0);
-                      variable addr : out long_octet;
-                      signal A : out octet;
-                      signal WR, ALE, RD, IO_M : out std_logic) is
-
-	variable lsb, msb : octet;
-	begin
-		readOperand(clk, READY, IM, CP, AD, lsb, A, WR, ALE, RD, IO_M);
-		readOperand(clk, READY, IM, CP, AD, msb, A, WR, ALE, RD, IO_M);
-		addr := msb & lsb;
-	end readAddress;
-
-
-	procedure Exec_MOV_B_C(signal clk: in STD_LOGIC;
-						signal B, C : inout octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic)is
-
-	begin
-		wait on clk until clk='1';
-		C <= B;
-		wait on clk until clk='1';
-		-- High Z out --> unused data bus
-		A <= imp_octet;
-		WR <= 'Z';
-		ALE <= 'Z';
-		RD <= 'Z';
-		IO_M <= 'Z';
-	end Exec_MOV_B_C;
-
-
-	procedure Exec_MOV_C_B(signal clk: in STD_LOGIC;
-						signal B, C : inout octet;
-						signal A : out octet;
-						signal WR, ALE, RD, IO_M : out std_logic)is
-
-	begin
-		wait on clk until clk='1';
-		B <= C;
-		wait on clk until clk='1';
-		-- High Z out --> unused data bus
-		A <= imp_octet;
-		WR <= 'Z';
-		ALE <= 'Z';
-		RD <= 'Z';
-		IO_M <= 'Z';
-	end Exec_MOV_C_B;
-
-	procedure Exec_MOVM_B_M(signal clk, READY : in std_logic;
+package body instructionsMemoryPack is
+		procedure Exec_MOVM_B_M(signal clk, READY : in std_logic;
 							variable IM : in std_logic;
 							signal CP : inout long_octet;
 							signal AD : inout std_logic_vector(7 downto 0);
@@ -520,7 +426,246 @@ package body instructions_pack is
 		C <= val;
 	end Exec_MOVM_M_C;
 
+end package body;
 
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.mypack.all;
+use work.delay_cpu_pack.all;
+use work.cpu_archi_pack.all;
+use work.busCyclesPack.all;
+
+-- Package regroupant les instructions réalisant des initialisations 
+-- ou transferts internes de données
+package instructionsDataTransferPack is
+
+	procedure Exec_INIT_B(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal B : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOV_B_C(signal clk: in std_logic;
+						signal B, C : inout octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_MOV_C_B(signal clk: in std_logic;
+		signal B, C : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_LDAX_B(
+		signal clk : in std_logic;
+		signal B, Accu : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	procedure Exec_LDIX_B(
+		signal clk : in std_logic;
+		signal B, Temp : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_STAX_B(
+		signal clk : in std_logic;
+		signal Accu, B : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+
+	
+	procedure Exec_LDAIX_BC(
+		signal clk : in std_logic;
+		signal B, C, Accu, Temp : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+	
+end instructionsDataTransferPack;
+
+package body instructionsDataTransferPack is
+	procedure Exec_Init_B(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal B : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic) is
+
+		variable data : octet;
+	begin
+		-- Read the immediate data following the instruction
+		readOperand(clk, READY, IM, CP, AD, data, A, WR, ALE, RD, IO_M);
+
+		-- Load data into register B
+		B <= data;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_Init_B;
+
+	procedure Exec_LDAX_B(
+		signal clk : in std_logic;
+		signal B, Accu : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+	begin
+		wait on clk until clk = '1';
+
+		-- Load B into Accumulator
+		Accu <= B;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_LDAX_B;
+
+	procedure Exec_LDIX_B(
+		signal clk : in std_logic;
+		signal B, Temp : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+	begin
+		wait on clk until clk = '1';
+
+		-- Load B into Temporary register
+		Temp <= B;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_LDIX_B;
+
+	procedure Exec_STAX_B(
+		signal clk : in std_logic;
+		signal Accu, B : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+	begin
+		wait on clk until clk = '1';
+
+		-- Load Accu into B
+		B <= Accu;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_STAX_B;
+
+	procedure Exec_MOV_B_C(signal clk: in std_logic;
+						signal B, C : inout octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		C <= B;
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_MOV_B_C;
+
+
+	procedure Exec_MOV_C_B(signal clk: in std_logic;
+						signal B, C : inout octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic)is
+
+	begin
+		wait on clk until clk='1';
+		B <= C;
+		wait on clk until clk='1';
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_MOV_C_B;
+
+
+	procedure Exec_LDAIX_BC(
+		signal clk : in std_logic;
+		signal B, C, Accu, Temp : inout octet;
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+	begin
+		wait on clk until clk = '1';
+
+		-- Load B into Accu
+		Accu <= B;
+
+		-- Load C into Temp
+		Temp <= C;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_LDAIX_BC;
+
+end instructionsDataTransferPack;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.mypack.all;
+use work.delay_cpu_pack.all;
+use work.cpu_archi_pack.all;
+use work.busCyclesPack.all;
+
+-- Package regroupant les instructions réalisant des initialisations 
+-- ou transferts internes de données
+package instructionsALUPack is
+	procedure Exec_AND(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_OR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+	
+	procedure Exec_XOR(signal clk: in std_logic;
+						signal Accu, Temp : in octet;
+						signal C : out octet;
+						signal A : out octet;
+						signal WR, ALE, RD, IO_M : out std_logic);
+end instructionsALUPack;
+
+package body instructionsALUPack is
+	
 	procedure Exec_AND(signal clk: in std_logic;
 						signal Accu, Temp : in octet;
 						signal C : out octet;
@@ -571,10 +716,131 @@ package body instructions_pack is
 		RD <= 'Z';
 		IO_M <= 'Z';
 	end Exec_XOR;
-								
+end package body;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.mypack.all;
+use work.delay_cpu_pack.all;
+use work.cpu_archi_pack.all;
+use work.busCyclesPack.all;
 
 
-end instructions_pack;
+package instructionsJumpPack is 
+	procedure Exec_JMP(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic);
+end instructionsJumpPack;
+
+package body instructionsJumpPack is
+	procedure Exec_JMP(
+		signal clk, READY : in std_logic;
+		variable IM : in std_logic;
+		signal CP : inout long_octet;
+		signal AD : inout std_logic_vector(7 downto 0);
+		signal A : out octet;
+		signal WR, ALE, RD, IO_M : out std_logic)is
+
+		variable addr : long_octet;
+	begin
+		-- Read jump address (LSB then MSB)
+		readAddress(clk, READY, IM, CP, AD, addr, A, WR, ALE, RD, IO_M);
+
+		-- Update Program Counter
+		CP <= addr;
+		wait on clk until clk = '1';
+
+		-- High Z out --> unused data bus
+		A <= imp_octet;
+		WR <= 'Z';
+		ALE <= 'Z';
+		RD <= 'Z';
+		IO_M <= 'Z';
+	end Exec_JMP;
+end package body;
+
+-- Description des étapes de base du cycle Von Neumann
+library ieee;
+use ieee.std_logic_1164.all;
+use work.delay_cpu_pack.all;
+use ieee.numeric_std.all;
+use work.mypack.all;
+use work.cpu_archi_pack.all;
+use work.busCyclesPack.all;
+use work.instructionsDataTransferPack.all;
+use work.instructionsALUPack.all;
+use work.instructionsMemoryPack.all;
+use work.instructionsJumpPack.all;
+
+package CPUpack is
+	procedure Fetch(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
+			SIGNAL ADR_CP : INOUT long_octet; SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+			SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
+
+	procedure Decode(SIGNAL clk: IN std_logic);
+
+	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
+			SIGNAL ADR_CP : INOUT long_octet;  SIGNAL Accu, Temp, B, C : INOUT octet;
+			SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+			SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic);
+
+	
+end CPUpack;
+
+package body CPUpack is
+	-- procedure de Fetch
+	procedure Fetch(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
+		SIGNAL ADR_CP : INOUT long_octet; SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+		SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is 
+
+		variable Adr_in : long_octet;
+		variable Data_ram : octet;
+	begin
+		Adr_in := ADR_CP;
+		CycleRead(clk, READY , IM, Adr_in, AD, Data_Ram, A, WR, ALE, RD, IO_M);
+		INSTR <= Data_ram;
+		ADR_CP <= std_logic_vector(Unsigned(ADR_CP) + 1);
+	end Fetch;
+
+-- procedure de Decode
+	procedure Decode(SIGNAL clk : IN std_logic) is 
+	begin 
+		wait on clk until clk='1';
+		wait on clk until clk='1';
+	end Decode;
+	
+	-- procedure de Execute
+	procedure Execute(SIGNAL clk, READY : IN std_logic; VARIABLE IM : IN std_logic; 
+		SIGNAL ADR_CP : INOUT long_octet; SIGNAL Accu, Temp, B, C : INOUT octet;
+		SIGNAL AD : INOUT std_logic_vector (7 downto 0);
+		SIGNAL INSTR: out octet; SIGNAL A: out octet; SIGNAL WR,ALE, RD, IO_M : OUT std_logic) is
+	begin
+		case INSTR is
+			when MOV_B_C    => Exec_MOV_B_C(clk, B, C, A, WR, ALE, RD, IO_M);
+			when MOV_C_B    => Exec_MOV_C_B(clk, B, C, A, WR, ALE, RD, IO_M);
+			when MOVM_B_M   => Exec_MOVM_B_M(clk, READY, IM, ADR_CP, AD, B, A, WR, ALE, RD, IO_M);
+			when MOVM_C_M   => Exec_MOVM_C_M(clk, READY, IM, ADR_CP, AD, C, A, WR, ALE, RD, IO_M);
+			when MOVM_M_B   => Exec_MOVM_M_B(clk, READY, IM, ADR_CP, AD, B, A, WR, ALE, RD, IO_M);
+			when MOVM_M_C   => Exec_MOVM_M_C(clk, READY, IM, ADR_CP, AD, C, A, WR, ALE, RD, IO_M);
+			when INIT_B     => Exec_Init_B(clk, READY, IM, ADR_CP, AD, B, A, WR, ALE, RD, IO_M);
+			when LDAX_B     => Exec_LDAX_B(clk, B, Accu, A, WR, ALE, RD, IO_M);
+			when LDIX_B     => Exec_LDIX_B(clk, B, Temp, A, WR, ALE, RD, IO_M);
+			when STAX_B     => Exec_STAX_B(clk, Accu, B, A, WR, ALE, RD, IO_M);
+			when LDAIX_BC   => Exec_LDAIX_BC(clk, B, C, Accu, Temp, A, WR, ALE, RD, IO_M);
+			when JMP        => Exec_JMP(clk, READY, IM, ADR_CP, AD, A, WR, ALE, RD, IO_M);
+			when AND_A_I     => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+			when OR_A_I      => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+			when XOR_A_I     => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
+when others      => NULL;
+		end case;
+	end Execute;
+
+end CPUpack;
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -583,16 +849,15 @@ use work.delay_cpu_pack.all;
 use ieee.numeric_std.all;
 use work.mypack.all;
 use work.cpu_archi_pack.all;
-use work.instructions_pack.all;
 
 entity CPU_archi is
 	port (clk, READY : IN std_logic; AD : INOUT std_logic_vector (7 downto 0); A: out std_logic_vector (7 downto 0); WR,ALE, RD, IO_M : OUT std_logic);
 end CPU_archi;
 
 architecture read_write_arch of CPU_archi is
-		signal Data_R : octet:= X"FF";
+		signal DataR : octet:= X"FF";
 -- declaration des registres d'adresse
-		signal CP, Adr_latch : long_octet := X"0000";
+		signal CP, AdrLatch : long_octet := X"0000";
 -- declaration des registres de données
 		signal B, C, Temp, Accu, RI  : octet := X"00";
 		TYPE CPU_state_type IS (Fetch, Decode, Execute);
@@ -602,9 +867,8 @@ begin
 	
 	process 
 	
-		
-		variable Adr_in : std_logic_vector(15 downto 0):= "0000000000000000"; 
-		variable Data_Ram: std_logic_vector(7 downto 0):= X"FF"; 
+		variable AdrIn : std_logic_vector(15 downto 0):= "0000000000000000"; 
+		variable DataRam: std_logic_vector(7 downto 0):= X"FF"; 
 		variable IO: std_logic := '0'; 
 		
 	begin
@@ -615,7 +879,7 @@ begin
 		ALE <= '0';
 		RD <= '0';
 		
-		Adr_in := adr_rom; IO := '0';
+		AdrIn := adr_rom; IO := '0';
 		CPU_state <= Fetch;
 		Fetch(clk, READY , IO, CP, AD, RI, A, WR, ALE, RD, IO_M);
 
@@ -626,18 +890,7 @@ begin
 
 		CPU_state <= Execute;		
 		
-		case RI is
-			when MOV_B_C => Exec_MOV_B_C(clk, B, C, A, WR, ALE, RD, IO_M);
-			when MOV_C_B => Exec_MOV_C_B(clk, B, C, A, WR, ALE, RD, IO_M);
-			when MOVM_B_M => Exec_MOVM_B_M(clk, READY, IO, CP, AD, B, A, WR, ALE, RD, IO_M);
-			when MOVM_C_M => Exec_MOVM_C_M(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);		
-			when MOVM_M_B => Exec_MOVM_M_B(clk, READY, IO, CP, AD, B, A, WR, ALE, RD, IO_M);
-			when MOVM_M_C => Exec_MOVM_M_C(clk, READY, IO, CP, AD, C, A, WR, ALE, RD, IO_M);
-			when AND_A_I => Exec_AND(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-			when OR_A_I => Exec_OR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-			when XOR_A_I => Exec_XOR(clk, Accu, Temp, C, A, WR, ALE, RD, IO_M);
-			when others => NULL;
-		end case;
+		Execute(clk, READY , IO, CP, Accu, Temp, B, C, AD, RI, A, WR, ALE, RD, IO_M);
 		
 	end process;
 end read_write_arch;
